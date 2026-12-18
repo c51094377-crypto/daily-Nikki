@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNCLASSIFIED - DAILY ACTIVITY REPORT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Stencil+One&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper-bg: #f3efe6;
+      --paper-sheet: #fbf9f4;
+      --ink-black: #181818;
+      --ink-faded: #3c3a36;
+      --stamp-red: #b51f1f;
+      --border-line: #222222;
+      --panel-bg: #e7e2d7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: var(--paper-bg);
+      color: var(--ink-black);
+      font-family: "Courier Prime", "Courier New", Courier, monospace;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .font-stencil {
+      font-family: "Stencil One", Impact, "Arial Black", sans-serif;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .app-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .toolbar {
+      grid-column: 1 / -1;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-line);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, input[type="text"], input[type="date"], textarea {
+      font-family: "Courier Prime", "Courier New", monospace;
+      font-size: 13px;
+      color: var(--ink-black);
+    }
+
+    button {
+      background: var(--paper-sheet);
+      border: 1px solid var(--border-line);
+      padding: 6px 11px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--ink-black);
+      color: var(--paper-sheet);
+    }
+
+    button.btn-danger:hover {
+      background: var(--stamp-red);
+      border-color: var(--stamp-red);
+      color: #ffffff;
+    }
+
+    .autosave-badge {
+      padding: 4px 10px;
+      border: 1px solid var(--border-line);
+      background: var(--paper-sheet);
+      font-weight: bold;
+      font-size: 12px;
+    }
+
+    .autosave-error {
+      color: #ffffff;
+      background: var(--stamp-red);
+      border-color: var(--stamp-red);
+    }
+
+    .sidebar {
+      background: var(--paper-sheet);
+      border: 1px solid var(--border-line);
+      padding: 14px;
+    }
+
+    .sidebar h2 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      border-bottom: 1px solid var(--border-line);
+      padding-bottom: 6px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .search-row input {
+      flex: 1;
+      padding: 6px 8px;
+      border: 1px solid var(--border-line);
+      background: #ffffff;
+    }
+
+    .record-list {
+      max-height: 620px;
+      overflow-y: auto;
+      border-top: 1px solid var(--border-line);
+    }
+
+    .record-item {
+      padding: 8px 10px;
+      border-bottom: 1px solid #bab5aa;
+      cursor: pointer;
+    }
+
+    .record-item.active {
+      background: var(--panel-bg);
+      font-weight: bold;
+      border-left: 4px solid var(--border-line);
+    }
+
+    .report-sheet {
+      background: var(--paper-sheet);
+      border: 1px solid var(--border-line);
+      padding: 36px 44px;
+      box-shadow: 4px 4px 0 rgba(24, 24, 24, 0.12);
+    }
+
+    @media (max-width: 768px) {
+      .report-sheet {
+        padding: 20px 16px;
+      }
+    }
+
+    .classification-banner {
+      text-align: center;
+      color: var(--stamp-red);
+      font-size: 18px;
+      letter-spacing: 0.14em;
+      margin-bottom: 6px;
+    }
+
+    .doc-header {
+      text-align: center;
+      border-bottom: 2px solid var(--border-line);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .doc-title {
+      font-size: 26px;
+      margin: 4px 0;
+    }
+
+    .doc-subtitle {
+      font-size: 13px;
+      letter-spacing: 0.08em;
+    }
+
+    .stamp-box {
+      display: inline-block;
+      color: var(--stamp-red);
+      border: 2px solid var(--stamp-red);
+      padding: 2px 10px;
+      font-size: 14px;
+      transform: rotate(-3deg);
+      margin-top: 6px;
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    .meta-table td {
+      border: 1px solid var(--border-line);
+      padding: 7px 10px;
+      vertical-align: middle;
+    }
+
+    .meta-label {
+      width: 150px;
+      font-weight: bold;
+      background: var(--panel-bg);
+    }
+
+    .meta-table input[type="text"],
+    .meta-table input[type="date"] {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 2px 4px;
+    }
+
+    .section-block {
+      margin-bottom: 18px;
+    }
+
+    .section-heading {
+      font-size: 15px;
+      border-bottom: 1px solid var(--border-line);
+      padding-bottom: 3px;
+      margin-bottom: 8px;
+    }
+
+    .section-ja-sub {
+      font-size: 12px;
+      color: var(--ink-faded);
+      margin-bottom: 6px;
+    }
+
+    .en-input {
+      width: 100%;
+      min-height: 92px;
+      border: 1px solid #77746e;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 8px 10px;
+      resize: vertical;
+    }
+
+    .en-input-single {
+      min-height: auto;
+      resize: none;
+    }
+
+    .notice-bar {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--stamp-red);
+      background: #fff5f5;
+      color: var(--stamp-red);
+      font-size: 12px;
+      display: none;
+    }
+
+    .notice-bar.visible {
+      display: block;
+    }
+
+    .study-panel {
+      margin-top: 22px;
+      border-top: 2px solid var(--border-line);
+      background: var(--panel-bg);
+      padding: 14px;
+    }
+
+    .study-panel h3 {
+      margin: 0 0 8px 0;
+      font-size: 15px;
+    }
+
+    .suggestion-card {
+      background: var(--paper-sheet);
+      border: 1px solid var(--border-line);
+      padding: 10px;
+      margin-top: 8px;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .toolbar, .sidebar, .notice-bar, .study-panel {
+        display: none !important;
+      }
+      .app-shell {
+        display: block;
+      }
+      .report-sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button type="button" id="btnNew">NEW REPORT</button>
+        <button type="button" id="btnSort">SORT: DATE DESC</button>
+        <button type="button" id="btnStudyToggle">ENGLISH REVIEW</button>
+        <button type="button" id="btnPrint">PRINT / PDF</button>
+        <button type="button" id="btnDelete" class="btn-danger">DELETE</button>
+      </div>
+      <div class="toolbar-group">
+        <span id="autosaveStatus" class="autosave-badge">AUTO-SAVE: READY</span>
+      </div>
+    </div>
+
+    <aside class="sidebar">
+      <h2 class="font-stencil">ARCHIVED REPORTS</h2>
+      <div class="search-row">
+        <input type="text" id="searchInput" class="en-field" lang="en" inputmode="latin" placeholder="Search keyword..." />
+        <button type="button" id="btnClearSearch">CLR</button>
+      </div>
+      <div id="recordList" class="record-list"></div>
+    </aside>
+
+    <main class="report-sheet">
+      <div class="classification-banner font-stencil">UNCLASSIFIED</div>
+      <header class="doc-header">
+        <div class="doc-title font-stencil">DAILY ACTIVITY REPORT</div>
+        <div class="doc-subtitle font-stencil">OFFICIAL RECORD</div>
+        <div class="stamp-box font-stencil">UNCLASSIFIED</div>
+      </header>
+
+      <div id="inputNotice" class="notice-bar"></div>
+
+      <table class="meta-table">
+        <tr>
+          <td class="meta-label font-stencil">REPORT NO.</td>
+          <td><input type="text" id="fieldReportNo" class="en-field en-input-single" lang="en" inputmode="latin" /></td>
+          <td class="meta-label font-stencil">DATE</td>
+          <td><input type="date" id="fieldDate" /></td>
+        </tr>
+        <tr>
+          <td class="meta-label font-stencil">SUBJECT</td>
+          <td colspan="3"><input type="text" id="fieldSubject" class="en-field en-input-single" lang="en" inputmode="latin" placeholder="Enter subject in English..." /></td>
+        </tr>
+        <tr>
+          <td class="meta-label font-stencil">LOCATION</td>
+          <td colspan="3"><input type="text" id="fieldLocation" class="en-field en-input-single" lang="en" inputmode="latin" placeholder="Enter location in English..." /></td>
+        </tr>
+      </table>
+
+      <section class="section-block">
+        <div class="section-heading font-stencil">1. PURPOSE</div>
+        <div class="section-ja-sub">本日の目的（任意・空欄可・英語のみ）</div>
+        <textarea id="fieldPurpose" class="en-field en-input" lang="en" inputmode="latin" placeholder="State the purpose of today's activity in English..."></textarea>
+      </section>
+
+      <section class="section-block">
+        <div class="section-heading font-stencil">2. ACTIVITIES</div>
+        <div class="section-ja-sub">実施した活動（任意・空欄可・英語のみ）</div>
+        <textarea id="fieldActivities" class="en-field en-input" lang="en" inputmode="latin" placeholder="Record completed activities in English..."></textarea>
+      </section>
+
+      <section class="section-block">
+        <div class="section-heading font-stencil">3. OBSERVATIONS</div>
+        <div class="section-ja-sub">観察・発見した内容（任意・空欄可・英語のみ）</div>
+        <textarea id="fieldObservations" class="en-field en-input" lang="en" inputmode="latin" placeholder="Document observations and findings in English..."></textarea>
+      </section>
+
+      <section class="section-block">
+        <div class="section-heading font-stencil">4. ISSUES</div>
+        <div class="section-ja-sub">発生した問題（任意・空欄可・英語のみ）</div>
+        <textarea id="fieldIssues" class="en-field en-input" lang="en" inputmode="latin" placeholder="Note any issues or obstacles encountered in English..."></textarea>
+      </section>
+
+      <section class="section-block">
+        <div class="section-heading font-stencil">5. CONCLUSION</div>
+        <div class="section-ja-sub">結果・結論（任意・空欄可・英語のみ）</div>
+        <textarea id="fieldConclusion" class="en-field en-input" lang="en" inputmode="latin" placeholder="Summarize outcomes and conclusions in English..."></textarea>
+      </section>
+
+      <section class="section-block">
+        <div class="section-heading font-stencil">6. NEXT ACTIONS</div>
+        <div class="section-ja-sub">今後の予定（任意・空欄可・英語のみ）</div>
+        <textarea id="fieldNextActions" class="en-field en-input" lang="en" inputmode="latin" placeholder="List planned next actions in English..."></textarea>
+      </section>
+
+      <section id="studyPanel" class="study-panel" style="display: none;">
+        <h3 class="font-stencil">ENGLISH REVIEW &amp; REFERENCE (NON-DESTRUCTIVE)</h3>
+        <div>
+          <button type="button" id="btnRunCheck">ANALYZE CURRENT DRAFT</button>
+        </div>
+        <div id="studyResults"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const DB_NAME = "DailyActivityReportAutoSaveDB";
+    const DB_VERSION = 1;
+    const STORE_NAME = "reports";
+
+    const KANA_MAP = {
+      "あ":"a","い":"i","う":"u","え":"e","お":"o",
+      "か":"ka","き":"ki","く":"ku","け":"ke","こ":"ko",
+      "さ":"sa","し":"shi","す":"su","せ":"se","そ":"so",
+      "た":"ta","ち":"chi","つ":"tsu","て":"te","と":"to",
+      "な":"na","に":"ni","ぬ":"nu","ね":"ne","の":"no",
+      "は":"ha","ひ":"hi","ふ":"fu","へ":"he","ほ":"ho",
+      "ま":"ma","み":"mi","む":"mu","め":"me","も":"mo",
+      "や":"ya","ゆ":"yu","よ":"yo",
+      "ら":"ra","り":"ri","る":"ru","れ":"re","ろ":"ro",
+      "わ":"wa","を":"o","ん":"n",
+      "が":"ga","ぎ":"gi","ぐ":"gu","げ":"ge","ご":"go",
+      "ざ":"za","じ":"ji","ず":"zu","ぜ":"ze","ぞ":"zo",
+      "だ":"da","ぢ":"ji","づ":"zu","で":"de","ど":"do",
+      "ば":"ba","び":"bi","ぶ":"bu","べ":"be","ぼ":"bo",
+      "ぱ":"pa","ぴ":"pi","ぷ":"pu","ぺ":"pe","ぽ":"po",
+      "ぁ":"a","ぃ":"i","ぅ":"u","ぇ":"e","ぉ":"o","ゃ":"ya","ゅ":"yu","ょ":"yo","っ":"",
+      "ー":"-"
+    };
+
+    const JP_CHAR_REGEX = /[\u3000-\u303F\u3040-\u30FF\u4E00-\u9FFF\uFF00-\uFFEF]/;
+
+    const VOCAB_GLOSSARY = [
+      { word: "conduct", meaning: "carry out / execute (a task, inspection, or review)" },
+      { word: "implement", meaning: "put a plan, system, or action into effect" },
+      { word: "anomaly", meaning: "something that deviates from what is standard or expected" },
+      { word: "mitigate", meaning: "make something harmful, unpleasant, or severe less intense" },
+      { word: "coordinate", meaning: "bring different elements or people into organized action" },
+      { word: "verify", meaning: "confirm or substantiate accuracy or truth" }
+    ];
+
+    const REPORT_PHRASES = [
+      "Conducted a routine review of daily operations and verified key parameters.",
+      "Observed minor discrepancies; no critical disruption to primary tasks.",
+      "Will coordinate follow-up actions and update status in the next report."
+    ];
+
+    let db = null;
+    let records = [];
+    let activeId = null;
+    let sortDesc = true;
+    let saveTimer = null;
+
+    function toRomajiFallback(str) {
+      let out = "";
+      for (const ch of str) {
+        if (KANA_MAP[ch] !== undefined) {
+          out += KANA_MAP[ch];
+        } else if (/[\u30A1-\u30F6]/.test(ch)) {
+          const hira = String.fromCharCode(ch.charCodeAt(0) - 0x60);
+          out += KANA_MAP[hira] !== undefined ? KANA_MAP[hira] : "";
+        } else if (JP_CHAR_REGEX.test(ch)) {
+          out += "";
+        } else {
+          out += ch;
+        }
+      }
+      return out.replace(/[^\x20-\x7E\n\r\t]/g, "");
+    }
+
+    function enforceEnglishInput(el) {
+      const raw = el.value;
+      if (!JP_CHAR_REGEX.test(raw) && /^[\x20-\x7E\n\r\t]*$/.test(raw)) {
+        return false;
+      }
+      const converted = toRomajiFallback(raw);
+      el.value = converted;
+      showNotice("Japanese input detected and automatically converted/filtered to English-only characters.");
+      return true;
+    }
+
+    function showNotice(msg) {
+      const bar = document.getElementById("inputNotice");
+      bar.textContent = msg;
+      bar.classList.add("visible");
+      clearTimeout(showNotice._t);
+      showNotice._t = setTimeout(() => bar.classList.remove("visible"), 4000);
+    }
+
+    function setSaveStatus(text, isError = false) {
+      const badge = document.getElementById("autosaveStatus");
+      badge.textContent = text;
+      badge.classList.toggle("autosave-error", isError);
+    }
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const database = e.target.result;
+          if (!database.objectStoreNames.contains(STORE_NAME)) {
+            const store = database.createObjectStore(STORE_NAME, { keyPath: "id" });
+            store.createIndex("date", "date", { unique: false });
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    function getAllRecords() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function putRecord(rec) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.put(rec);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function removeRecord(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const store = tx.objectStore(STORE_NAME);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function todayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function nextReportNumber() {
+      const prefix = "DAR-" + todayISO().replace(/-/g, "") + "-";
+      let maxSeq = 0;
+      for (const r of records) {
+        if (r.reportNo && r.reportNo.startsWith(prefix)) {
+          const num = parseInt(r.reportNo.slice(prefix.length), 10);
+          if (!Number.isNaN(num) && num > maxSeq) maxSeq = num;
+        }
+      }
+      return prefix + String(maxSeq + 1).padStart(3, "0");
+    }
+
+    function createBlankReport() {
+      const now = new Date().toISOString();
+      return {
+        id: "rec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        reportNo: nextReportNumber(),
+        date: todayISO(),
+        subject: "",
+        location: "",
+        purpose: "",
+        activities: "",
+        observations: "",
+        issues: "",
+        conclusion: "",
+        nextActions: "",
+        createdAt: now,
+        updatedAt: now
+      };
+    }
+
+    function readFormData() {
+      return {
+        id: activeId,
+        reportNo: document.getElementById("fieldReportNo").value,
+        date: document.getElementById("fieldDate").value,
+        subject: document.getElementById("fieldSubject").value,
+        location: document.getElementById("fieldLocation").value,
+        purpose: document.getElementById("fieldPurpose").value,
+        activities: document.getElementById("fieldActivities").value,
+        observations: document.getElementById("fieldObservations").value,
+        issues: document.getElementById("fieldIssues").value,
+        conclusion: document.getElementById("fieldConclusion").value,
+        nextActions: document.getElementById("fieldNextActions").value,
+        updatedAt: new Date().toISOString()
+      };
+    }
+
+    function loadFormData(rec) {
+      activeId = rec.id;
+      document.getElementById("fieldReportNo").value = rec.reportNo || "";
+      document.getElementById("fieldDate").value = rec.date || todayISO();
+      document.getElementById("fieldSubject").value = rec.subject || "";
+      document.getElementById("fieldLocation").value = rec.location || "";
+      document.getElementById("fieldPurpose").value = rec.purpose || "";
+      document.getElementById("fieldActivities").value = rec.activities || "";
+      document.getElementById("fieldObservations").value = rec.observations || "";
+      document.getElementById("fieldIssues").value = rec.issues || "";
+      document.getElementById("fieldConclusion").value = rec.conclusion || "";
+      document.getElementById("fieldNextActions").value = rec.nextActions || "";
+      renderList();
+    }
+
+    function scheduleAutoSave() {
+      setSaveStatus("AUTO-SAVE: SAVING...");
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          const existing = records.find((r) => r.id === activeId);
+          const updated = {
+            ...(existing || {}),
+            ...readFormData(),
+            createdAt: existing ? existing.createdAt : new Date().toISOString()
+          };
+          await putRecord(updated);
+          const idx = records.findIndex((r) => r.id === updated.id);
+          if (idx >= 0) records[idx] = updated;
+          else records.push(updated);
+          renderList();
+          const t = new Date().toLocaleTimeString("en-US", { hour12: false });
+          setSaveStatus(`AUTO-SAVE: SAVED (${t})`);
+        } catch (err) {
+          console.error(err);
+          setSaveStatus("AUTO-SAVE: FAILED (WARNING)", true);
+          showNotice("Auto-save failed. Check browser storage settings.");
+        }
+      }, 250);
+    }
+
+    function renderList() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sorted = [...records].sort((a, b) => {
+        const da = a.date || "";
+        const dbDate = b.date || "";
+        if (da !== dbDate) return sortDesc ? dbDate.localeCompare(da) : da.localeCompare(dbDate);
+        return sortDesc ? (b.updatedAt || "").localeCompare(a.updatedAt || "") : (a.updatedAt || "").localeCompare(b.updatedAt || "");
+      });
+
+      const filtered = q
+        ? sorted.filter((r) =>
+            [r.reportNo, r.date, r.subject, r.location, r.purpose, r.activities, r.observations, r.issues, r.conclusion, r.nextActions]
+              .join(" ")
+              .toLowerCase()
+              .includes(q)
+          )
+        : sorted;
+
+      const listEl = document.getElementById("recordList");
+      listEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="record-item">NO MATCHING REPORTS</div>';
+        return;
+      }
+
+      for (const r of filtered) {
+        const div = document.createElement("div");
+        div.className = "record-item" + (r.id === activeId ? " active" : "");
+        const subj = r.subject ? r.subject : "(NO SUBJECT)";
+        div.innerHTML = `<div>${escapeHtml(r.date || "NO DATE")} | ${escapeHtml(r.reportNo || "")}</div><div>${escapeHtml(subj)}</div>`;
+        div.addEventListener("click", () => {
+          loadFormData(r);
+        });
+        listEl.appendChild(div);
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function runEnglishCheck() {
+      const fields = [
+        ["Purpose", document.getElementById("fieldPurpose").value],
+        ["Activities", document.getElementById("fieldActivities").value],
+        ["Observations", document.getElementById("fieldObservations").value],
+        ["Issues", document.getElementById("fieldIssues").value],
+        ["Conclusion", document.getElementById("fieldConclusion").value],
+        ["Next Actions", document.getElementById("fieldNextActions").value]
+      ];
+
+      const findings = [];
+      for (const [label, text] of fields) {
+        if (!text.trim()) continue;
+        let revised = text.replace(/\s+/g, " ").trim();
+        revised = revised.replace(/\bi\b/g, "I");
+        revised = revised.replace(/\bteh\b/gi, "the");
+        revised = revised.replace(/\brecieve\b/gi, "receive");
+        revised = revised.replace(/\boccured\b/gi, "occurred");
+        revised = revised.charAt(0).toUpperCase() + revised.slice(1);
+        if (!/[.!?]$/.test(revised)) revised += ".";
+
+        if (revised !== text.trim()) {
+          findings.push({ label, original: text.trim(), revised });
+        }
+      }
+
+      const container = document.getElementById("studyResults");
+      let html = "";
+
+      if (findings.length === 0) {
+        html += '<div class="suggestion-card">No automatic grammar/casing adjustments suggested on non-empty sections.</div>';
+      } else {
+        for (const f of findings) {
+          html += `
+            <div class="suggestion-card">
+              <div><strong>${escapeHtml(f.label)}</strong></div>
+              <div>Before: ${escapeHtml(f.original)}</div>
+              <div>After : ${escapeHtml(f.revised)}</div>
+            </div>
+          `;
+        }
+      }
+
+      html += `<div class="suggestion-card"><strong>Useful Report Phrases:</strong><ul>${
+        REPORT_PHRASES.map((p) => `<li>${escapeHtml(p)}</li>`).join("")
+      }</ul></div>`;
+
+      html += `<div class="suggestion-card"><strong>Key Vocabulary:</strong><ul>${
+        VOCAB_GLOSSARY.map((v) => `<li><strong>${escapeHtml(v.word)}</strong>: ${escapeHtml(v.meaning)}</li>`).join("")
+      }</ul></div>`;
+
+      container.innerHTML = html;
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".en-field").forEach((el) => {
+        el.addEventListener("compositionstart", () => {
+          el.dataset.composing = "1";
+        });
+        el.addEventListener("compositionend", () => {
+          delete el.dataset.composing;
+          enforceEnglishInput(el);
+          scheduleAutoSave();
+        });
+        el.addEventListener("input", () => {
+          enforceEnglishInput(el);
+          scheduleAutoSave();
+        });
+      });
+
+      document.getElementById("fieldDate").addEventListener("change", scheduleAutoSave);
+
+      document.getElementById("btnNew").addEventListener("click", async () => {
+        const fresh = createBlankReport();
+        await putRecord(fresh);
+        records.push(fresh);
+        loadFormData(fresh);
+        setSaveStatus("AUTO-SAVE: NEW REPORT SAVED");
+      });
+
+      document.getElementById("btnSort").addEventListener("click", (e) => {
+        sortDesc = !sortDesc;
+        e.target.textContent = sortDesc ? "SORT: DATE DESC" : "SORT: DATE ASC";
+        renderList();
+      });
+
+      document.getElementById("btnStudyToggle").addEventListener("click", () => {
+        const panel = document.getElementById("studyPanel");
+        const hidden = panel.style.display === "none";
+        panel.style.display = hidden ? "block" : "none";
+        if (hidden) runEnglishCheck();
+      });
+
+      document.getElementById("btnRunCheck").addEventListener("click", runEnglishCheck);
+
+      document.getElementById("btnPrint").addEventListener("click", () => {
+        window.print();
+      });
+
+      document.getElementById("btnDelete").addEventListener("click", async () => {
+        if (!activeId) return;
+        await removeRecord(activeId);
+        records = records.filter((r) => r.id !== activeId);
+        if (records.length > 0) {
+          loadFormData(records[0]);
+        } else {
+          const fresh = createBlankReport();
+          await putRecord(fresh);
+          records.push(fresh);
+          loadFormData(fresh);
+        }
+        setSaveStatus("AUTO-SAVE: DELETED");
+      });
+
+      document.getElementById("searchInput").addEventListener("input", renderList);
+      document.getElementById("btnClearSearch").addEventListener("click", () => {
+        document.getElementById("searchInput").value = "";
+        renderList();
+      });
+    }
+
+    async function init() {
+      bindEvents();
+      try {
+        db = await openDB();
+        records = await getAllRecords();
+        if (records.length === 0) {
+          const initial = createBlankReport();
+          await putRecord(initial);
+          records = [initial];
+        }
+        records.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        loadFormData(records[0]);
+        setSaveStatus("AUTO-SAVE: RESTORED FROM INDEXEDDB");
+      } catch (err) {
+        console.error(err);
+        setSaveStatus("AUTO-SAVE: DB ERROR", true);
+        showNotice("IndexedDB initialization failed.");
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
